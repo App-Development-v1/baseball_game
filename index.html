@@ -1803,8 +1803,8 @@
           <h3>模式一：Safe / Out 判決</h3>
           <ul>
             <li><strong>核心玩法：</strong>緊盯跑者碰觸壘包任一邊緣或面積與守備員手套接球的瞬間（搭配接球聲與踩壘聲），迅速宣判安全上壘（SAFE）或出局（OUT）。球先進入手套為 OUT，跑者先觸壘為 SAFE。</li>
-            <li><strong>勻速跑壘與提前起跑：</strong>跑者全程維持等速移動，不會為了 SAFE 在壘包前突然加速；若結果為 SAFE，則透過較早起跑／較早出發呈現先到壘包的時間差。</li>
-            <li><strong>二壘全滑壘與邊緣停點：</strong>二壘非牽制攻防一律採滑壘，碰到壘包邊緣即馬上停住；一壘跑壘採正常衝刺，不會滑壘。</li>
+            <li><strong>勻速跑壘與起跑時機：</strong>跑者全程維持等速移動，不會為了 SAFE 在壘包前突然加速；若為 SAFE 則提前起跑，若為 OUT 則較晚出發（或球較快到位）。</li>
+            <li><strong>滑壘與停點：</strong>二壘非牽制攻防一律採滑壘，滑行期間保持滑壘姿勢直到滑完並觸壘，不會中途閃回站姿；一壘跑壘採自然衝刺與協調擺臂、跨步。</li>
             <li><strong>盜壘機制與視角自動切換：</strong>一壘有人時有機率往二壘盜壘（機率低於一般狀況）；一旦發生盜壘，不論原本在哪一壘或視角，畫面都會自動轉移至「二壘審視角」進行判決。</li>
             <li><strong>壘審視角切換：</strong>一壘審為預設視角；當一壘有跑者時會解鎖「二壘審」視角，二壘有跑者時會解鎖「三壘審」視角，也可選擇「隨機切換」依壘上狀況自動出題。</li>
             <li><strong>投手牽制球（Pickoff）：</strong>當執法壘包上已有跑者時，有機率觸發投手突然牽制，跑者會撲回壘包，需瞬間判斷安全回壘或牽制出局。</li>
@@ -1855,14 +1855,27 @@
   <div class="info-modal hidden" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
     <div class="info-modal-card">
       <div class="info-modal-header">
-        <h2 id="changelogModalTitle">📋 版本說明 <span class="version-badge-now">目前版本 v2.7</span></h2>
+        <h2 id="changelogModalTitle">📋 版本說明 <span class="version-badge-now">目前版本 v2.8</span></h2>
         <button type="button" class="btn-close-modal" id="btnCloseChangelog">✕ 關閉</button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
           <div class="version-title-row">
-            <h3>v2.7（最新正式版）</h3>
+            <h3>v2.8（最新正式版）</h3>
             <span class="version-tag">目前版本</span>
+          </div>
+          <ul>
+            <li>維持全程勻速跑壘與提前起跑／較晚出發（或較快傳球）的時間差設計，取消壘包前突然加速。</li>
+            <li>鎖定滑壘與撲壘狀態機：進入滑壘或撲壘後會持續滑完並停在壘包，不再中途閃回站姿或反覆切換。</li>
+            <li>調整跑壘擺臂與前後腳跨步相位，使衝刺動作更自然協調。</li>
+            <li>同步更新「遊戲手冊」與「版本說明」。</li>
+          </ul>
+        </div>
+
+        <div class="info-section">
+          <div class="version-title-row">
+            <h3>v2.7</h3>
+            <span class="version-tag">勻速跑壘與提前起跑</span>
           </div>
           <ul>
             <li>跑壘改為全程勻速移動，取消壘包前為求 SAFE 的突然加速，改以提前起跑／出發呈現 SAFE 時間差。</li>
@@ -4226,7 +4239,7 @@
         const runnerAction = isPickoff ? 'dive_back' : (base === 2 ? 'slide' : 'sprint');
         const runnerSlides = runnerAction === 'slide';
 
-        // 跑者全程勻速；若為 SAFE 則提前起跑（baseTouchTime 較早），若為 OUT 則較晚起跑（baseTouchTime 較晚）
+        // 跑者全程勻速；若為 SAFE 則提前起跑，若為 OUT 則較晚出發或球較快到位
         const isSafe = Math.random() < 0.5;
         const r = Math.random();
         let absDelta;
@@ -4234,7 +4247,7 @@
         else if (r < 0.80) absDelta = 0.05 + Math.random() * 0.065;
         else absDelta = 0.115 + Math.random() * 0.095;
 
-        const ballCatchTime = (isPickoff || isSteal) ? (1.02 + Math.random() * 0.18) : (1.22 + Math.random() * 0.22);
+        const ballCatchTime = (isPickoff || isSteal) ? (0.94 + Math.random() * 0.22) : (1.14 + Math.random() * 0.26);
         const delta = isSafe ? absDelta : -absDelta;
         const baseTouchTime = ballCatchTime - delta;
 
@@ -4378,7 +4391,7 @@
           }
         }
 
-        // 固定勻速跑壘時長：提前起跑代表 approachStart 較早
+        // 固定勻速跑壘時長：提前起跑代表 runnerDepartTime 較早
         const uniformMoveDur = (isPickoff || isSteal) ? 0.56 : 0.92;
         const runnerDepartTime = baseTouchTime - uniformMoveDur;
 
@@ -4734,7 +4747,8 @@
         } else {
           state.triggeredCatchSound = state.t >= state.play.ballCatchTime;
           state.triggeredTouchSound = state.t >= state.play.baseTouchTime;
-          state.triggeredSlideSound = state.t >= state.play.baseTouchTime - 0.34;
+          const slideStartT = state.play.runnerDepartTime + state.play.uniformMoveDur * 0.62;
+          state.triggeredSlideSound = state.t >= slideStartT;
         }
         updateReplayScrubberUI();
       }
@@ -4757,42 +4771,74 @@
         return u * u * p0 + 2 * u * t * p1 + t * t * p2;
       }
 
-      // 全程勻速跑壘（取消壘包前突然加速，改以 runnerDepartTime 提前起跑控制到達時間）
+      // 全程勻速跑壘 + 滑壘狀態鎖定（滑完才站起來，不閃回站姿）
       function getRunnerPos(play, t) {
         const approachDur = play.uniformMoveDur || ((play.isPickoff || play.isSteal) ? 0.56 : 0.92);
         const approachStart = play.runnerDepartTime !== undefined ? play.runnerDepartTime : (play.baseTouchTime - approachDur);
-        if (t <= play.baseTouchTime) {
+
+        if (t < approachStart) {
+          return {
+            x: play.runnerStart.x,
+            y: play.runnerStart.y,
+            sliding: false,
+            diving: false,
+            stoppedAtBase: false,
+            runPhase: 0,
+            slideProgress: 0
+          };
+        }
+
+        if (t < play.baseTouchTime) {
           const p = clamp01((t - approachStart) / approachDur);
           const rawX = lerp(play.runnerStart.x, play.runnerContact.x, p);
           const rawY = lerp(play.runnerStart.y, play.runnerContact.y, p);
           const bagPts = getBaseBagPolygon(play.base);
           const hitBagEarly = isPointInPoly(rawX, rawY, bagPts);
+
+          const isSlideAction = play.runnerAction === 'slide';
+          const isDiveAction = play.runnerAction === 'dive_back';
+          const slideStartP = isDiveAction ? 0.64 : 0.62;
+          const inSlideState = (isSlideAction || isDiveAction) && (p >= slideStartP || hitBagEarly);
+          const slideProg = inSlideState ? clamp01((p - slideStartP) / (1 - slideStartP)) : 0;
+
           return {
             x: hitBagEarly ? play.runnerContact.x : rawX,
             y: hitBagEarly ? play.runnerContact.y : rawY,
-            sliding: play.runnerAction === 'slide' && p >= 0.62 && !hitBagEarly,
-            diving: play.runnerAction === 'dive_back' && p >= 0.64 && !hitBagEarly,
-            stoppedAtBase: hitBagEarly
-          };
-        } else {
-          if (play.base === 1 && !play.isPickoff && !play.isSteal) {
-            const afterP = clamp01((t - play.baseTouchTime) / 0.55);
-            return {
-              x: lerp(play.runnerContact.x, play.runnerEnd.x, afterP),
-              y: lerp(play.runnerContact.y, play.runnerEnd.y, afterP),
-              sliding: false,
-              diving: false,
-              stoppedAtBase: false
-            };
-          }
-          return {
-            x: play.runnerContact.x,
-            y: play.runnerContact.y,
-            sliding: play.runnerAction === 'slide',
-            diving: play.runnerAction === 'dive_back',
-            stoppedAtBase: true
+            sliding: isSlideAction && inSlideState,
+            diving: isDiveAction && inSlideState,
+            stoppedAtBase: hitBagEarly,
+            runPhase: (t - approachStart) * 16.5,
+            slideProgress: hitBagEarly ? 1 : slideProg
           };
         }
+
+        // 已達 baseTouchTime（或之後）
+        if (play.base === 1 && !play.isPickoff && !play.isSteal) {
+          const afterDur = 0.55;
+          const afterP = clamp01((t - play.baseTouchTime) / afterDur);
+          return {
+            x: lerp(play.runnerContact.x, play.runnerEnd.x, afterP),
+            y: lerp(play.runnerContact.y, play.runnerEnd.y, afterP),
+            sliding: false,
+            diving: false,
+            stoppedAtBase: false,
+            runPhase: (approachDur + (t - play.baseTouchTime)) * 16.5,
+            slideProgress: 0
+          };
+        }
+
+        // 二壘滑壘與牽制撲壘：滑完後維持在壘包上，不閃回站姿
+        const postSlideHold = clamp01((t - play.baseTouchTime) / 0.35);
+        return {
+          x: play.runnerContact.x,
+          y: play.runnerContact.y,
+          sliding: play.runnerAction === 'slide',
+          diving: play.runnerAction === 'dive_back',
+          stoppedAtBase: true,
+          runPhase: 0,
+          slideProgress: 1,
+          postSlideHold
+        };
       }
 
       function getBallPos(play, t) {
@@ -5347,10 +5393,13 @@
           drawLimb(shoulderX, shoulderY, shoulderX - dir * 10, shoulderY - 16, shoulderX + dir * 4, shoulderY - 26, team.color, '#f1c29b', 7);
           drawHead(shoulderX - dir * 6, shoulderY - 14, team.cap, true, dir);
         } else {
-          const cycle = pos.stoppedAtBase ? 0 : Math.sin(t * 26);
-          const hipX = -dir * 22;
-          const hipY = -44;
-          const shoulderX = hipX + dir * 10;
+          // 自然勻速跑壘：前後腳反向跨步、擺臂與跨步反向協調
+          const cycle = pos.stoppedAtBase ? 0 : Math.sin(pos.runPhase);
+          const legSwing = pos.stoppedAtBase ? 0 : cycle * 15;
+          const legLift = pos.stoppedAtBase ? 0 : Math.cos(pos.runPhase) * 6;
+          const hipX = -dir * 18;
+          const hipY = -44 + Math.abs(cycle) * 2.5;
+          const shoulderX = hipX + dir * 12;
           const shoulderY = hipY - 34;
 
           ctx.fillStyle = 'rgba(0,0,0,0.3)';
@@ -5358,11 +5407,47 @@
           ctx.ellipse(hipX + dir * 6, 4, 28, 10, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          drawLimb(hipX, hipY, hipX - dir * 18, hipY + 20, hipX - dir * (28 + cycle * 12), -6, '#f1f5f9', '#111827', 9.5);
-          drawLimb(hipX, hipY, -dir * 10, -22, 0, 0, '#f1f5f9', '#111827', 10);
-          drawLimb(shoulderX, shoulderY + 4, shoulderX - dir * 16, shoulderY + 18, shoulderX - dir * (22 - cycle * 10), shoulderY + 10, team.color, '#f1c29b', 7);
+          // 後腳與前腳（反向相位）
+          const backKneeX = hipX - dir * 12 - legSwing * 0.55;
+          const backKneeY = hipY + 20 - Math.max(0, -legLift);
+          const backFootX = hipX - dir * 18 - legSwing;
+          const backFootY = Math.min(2, -Math.max(0, -legLift) * 1.4);
+
+          const frontKneeX = hipX + dir * 12 + legSwing * 0.55;
+          const frontKneeY = hipY + 19 - Math.max(0, legLift);
+          const frontFootX = hipX + dir * 16 + legSwing;
+          const frontFootY = Math.min(2, -Math.max(0, legLift) * 1.4);
+
+          drawLimb(hipX, hipY, backKneeX, backKneeY, backFootX, backFootY, '#cbd5e1', '#111827', 9);
+          drawLimb(hipX, hipY, frontKneeX, frontKneeY, frontFootX, frontFootY, '#f1f5f9', '#111827', 10);
+
+          // 軀幹
           drawTorso(hipX, hipY, shoulderX, shoulderY, team.color, team.textDark ? '#111827' : '#ffffff', '17');
-          drawLimb(shoulderX + dir * 2, shoulderY + 4, shoulderX + dir * 16, shoulderY + 16, shoulderX + dir * (24 + cycle * 10), shoulderY + 4, team.color, '#f1c29b', 7.5);
+
+          // 擺臂（與對側腳反向，自然屈肘）
+          const armSwing = pos.stoppedAtBase ? 0 : -cycle * 14;
+          drawLimb(
+            shoulderX - dir * 2,
+            shoulderY + 5,
+            shoulderX - dir * 12 + armSwing * 0.55,
+            shoulderY + 22,
+            shoulderX - dir * 6 + armSwing,
+            shoulderY + 34,
+            team.color,
+            '#f1c29b',
+            7
+          );
+          drawLimb(
+            shoulderX + dir * 2,
+            shoulderY + 5,
+            shoulderX + dir * 12 - armSwing * 0.55,
+            shoulderY + 22,
+            shoulderX + dir * 18 - armSwing,
+            shoulderY + 32,
+            team.color,
+            '#f1c29b',
+            7.5
+          );
           drawHead(shoulderX + dir * 4, shoulderY - 14, team.cap, true, dir);
         }
 
